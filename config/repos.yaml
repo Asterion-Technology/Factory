@@ -74,6 +74,15 @@ repos:
     stack: [node]
     linear_project: "Haven"
 
+  - id: tforge
+    name: "TFORGE"
+    local_path: TFORGE
+    remote: "https://github.com/Gyro06/TFORGE.git"
+    role: app
+    description: "Project/program management app — PJM, BD, proposals, RFI modules. React+CoreUI frontend, Express+Postgres backend. Personal Gyro06 account."
+    stack: [node, react, vite, coreui, express, postgres]
+    linear_project: ""
+
   - id: stopallcalls
     name: "Stops All Calls"
     local_path: Factory/projects/stopallcalls
@@ -82,3 +91,12 @@ repos:
     description: "Cease-and-desist intake, Clio matter creation, and lawyer-approved letter workflow (AST-167). Cloudflare-native Next.js monorepo."
     stack: [node, typescript, pnpm, nextjs, cloudflare, d1, r2]
     linear_project: "Cease"  # workspace radical-disruption (not asterion1971)
+
+  - id: scorm
+    name: "Scorm"
+    local_path: scorm
+    remote: "https://github.com/Asterion-Technology/scorm.git"
+    role: app
+    description: "SCORM application (seed files provided by owner)"
+    stack: []
+    linear_project: ""
