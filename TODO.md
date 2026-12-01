@@ -9,6 +9,10 @@
   - Location: `package-lock.json` (root)
   - Risk: Pre-auth RCE if any deployed environment serves this build; also blocks the Dependency Scan gate for all PRs
   - Suggested fix: Bump to ≥ 15.3.6 (or 15.5.18 / 16.2.6 to clear all listed CVEs); verify Railway preview/staging aren't serving an affected build
+- [ ] Trivy also flags every `mcp/servers/*/package-lock.json` (14 HIGH/CRITICAL each, incl. `proxy-addr` CVE-2026-90711, fixed in 2.0.8) and `projects/stopallcalls/pnpm-lock.yaml` (33); seen on PR #33 (2026-12-01)
+  - Location: `mcp/servers/*/package-lock.json`, `projects/stopallcalls/pnpm-lock.yaml`
+  - Risk: Keeps the Dependency Scan gate red for every PR even after AST-108 lands
+  - Suggested fix: `security/` branch bumping the vulnerable deps (overrides where parents lag), then Snyk + human review
 - [ ] Gitleaks gate broken since org transfer (AST-109) — `gitleaks-action@v2` demands a `GITLEAKS_LICENSE` secret for organization-owned repos; fails in ~5s on every run, so no secrets scanning is actually happening
   - Location: `.github/workflows/ci.yml` (Secrets Scan job)
   - Risk: Secrets could merge unscanned; gate change requires human approval

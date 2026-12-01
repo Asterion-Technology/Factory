@@ -82,3 +82,11 @@ repos:
     description: "Cease-and-desist intake, Clio matter creation, and lawyer-approved letter workflow (AST-167). Cloudflare-native Next.js monorepo."
     stack: [node, typescript, pnpm, nextjs, cloudflare, d1, r2]
     linear_project: "Cease"  # workspace radical-disruption (not asterion1971)
+  - id: hermes
+    name: "Hermes"
+    local_path: hermes
+    remote: "https://github.com/Gyro06/hermes.git"
+    role: app
+    description: "Protective OSINT + Common Operational Picture with Blue Force Tracking (OwnTracks + ntfy), alerting, feed mining, AI investigation agent. Portable Docker Compose, single tenant per client."
+    stack: [node, typescript, pnpm, nextjs, fastify, python, postgis, keycloak, ntfy, docker]
+    linear_project: ""
