@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-01
+
+### Changed
+- Merge pull request #33 from Asterion-Technology/rdm/serene-heisenberg-mxywvw
+
+
 ## [Unreleased] — 2026-07-19
 
 ### Changed
