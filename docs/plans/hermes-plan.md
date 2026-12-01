@@ -21,7 +21,7 @@ Decisions locked in during planning:
 - **Reports:** PDF sitreps plus CSV, GeoJSON and KML exports. Location retention is configurable, default 90 days.
 - **Emergency:** SOS/panic, field incident reports, remote OwnTracks config, missed check-in escalation.
 - **Showcase host:** Win11, 32GB RAM, GTX 1660S 6GB, 8TB disk, existing Cloudflare Tunnel (lan.mr-marshall.net).
-- **Repo:** `Asterion-Technology/hermes`, standalone at `D:/REPO/hermes`. Nothing carried over from osiris-stack. Tracking is this plan doc only for now (no Linear yet).
+- **Repo:** `Gyro06/hermes` (the org didn't allow repo creation from the cloud session), standalone at `D:/REPO/hermes`. Nothing carried over from osiris-stack. Tracking is this plan doc only for now (no Linear yet).
 
 ## Architecture
 
@@ -171,7 +171,7 @@ Decisions locked in during planning:
 ## Phase 0 execution (approved to run from this cloud session)
 
 **Repo creation:**
-- Create private `Asterion-Technology/hermes` via `gh api orgs/Asterion-Technology/repos -f name=hermes -F private=true`, then attach it with `add_repo` (push access) and clone to `/home/user/hermes`.
+- Repo created by the user as `Gyro06/hermes` (the session couldn't create repos in the Asterion-Technology org), attached with `add_repo`, and pushed from `/home/user/hermes`.
 - Seed `main` with the README and `CLAUDE.md` rendered from `templates/new-project/node/*.tmpl`. Do all other work on `feature/hermes-p0-foundations`, then PR to `main`.
 - You clone it to `D:/REPO/hermes` afterwards.
 
