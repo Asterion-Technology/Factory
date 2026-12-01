@@ -168,8 +168,63 @@ Decisions locked in during planning:
 - **Reports:** generate all three types and confirm the PDF map snapshots, watermark and audit entries.
 - **Security:** a Semgrep/Trivy/gitleaks clean run, a ZAP baseline scan against the tunnel URL, an RLS test proving a field token can't read others' positions, and prompt-injection test pages for the agent.
 
+## Phase 0 execution (approved to run from this cloud session)
+
+**Repo creation:**
+- Create private `Asterion-Technology/hermes` via `gh api orgs/Asterion-Technology/repos -f name=hermes -F private=true`, then attach it with `add_repo` (push access) and clone to `/home/user/hermes`.
+- Seed `main` with the README and `CLAUDE.md` rendered from `templates/new-project/node/*.tmpl`. Do all other work on `feature/hermes-p0-foundations`, then PR to `main`.
+- You clone it to `D:/REPO/hermes` afterwards.
+
+**Scaffold contents:**
+- **Root:** `pnpm-workspace.yaml` (with `nodeLinker: hoisted` for Windows), `package.json` scripts (lint/typecheck/test/build), `tsconfig.base.json`, ESLint and Prettier, `.editorconfig`, `.gitignore`, `.env.example` (names only, no values), `lefthook.yml` (gitleaks, lint, ruff).
+- **`CLAUDE.md`:** the Factory template plus Hermes rules:
+  - approval gates for auth, migrations, secrets, alert-engine thresholds and agent egress
+  - OPSEC: no real coordinates in fixtures or logs
+- **Thin, runnable skeletons:**
+  - `apps/api`: Fastify with `/healthz` and `/readyz` (DB + Valkey check), Zod env validation, pino logs, Vitest.
+  - `apps/web`: Next.js placeholder with the security headers config and a `/healthz` route.
+  - `packages/contracts`: the first Zod schemas (`Position`, `Device`) plus JSON Schema export.
+  - `workers/`: a uv project with ruff, mypy and pytest, and one `health` worker that pings Valkey.
+- **Database:** Drizzle setup plus migration `0001` (extensions `postgis`, `pgvector`, `pgcrypto`, `uuid-ossp`; `org_unit`, `team`, `person`, `device`, `audit_log`). The migration is **written but needs your approval to apply** outside a local dev DB, per the Factory gates.
+- **`infra/compose/compose.yml`, profile `core`:**
+  - `postgis/postgis:16`, plus pgvector built in through a small Dockerfile
+  - `valkey`
+  - `keycloak` (dev-import of `realm-hermes.json` with roles admin, ops_lead, analyst, field; MFA required for ops roles)
+  - `ntfy` (`auth-default-access: deny-all`)
+  - `caddy`, `api`, `web`
+  - Healthchecks on every service. Named volumes; nothing secret is committed.
+- **`infra/compose/caddy/Caddyfile`:**
+  - Routes `hermes.`, `auth.`, `ntfy.` and `track.mr-marshall.net`, plus `localhost` fallbacks.
+  - Headers: strict CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
+  - Rate limits on `track.` and the action paths.
+- **`infra/cloudflare/`:**
+  - `tunnel-ingress.example.yml`: the four hostnames pointing to Caddy on the host.
+  - `ACCESS.md`: the Access app for `hermes.` and `auth.` admin, bypass plus WAF rules for `track.` and `ntfy.`.
+  - You apply both on your box; I can't touch your tunnel from here.
+- **CI (`.github/workflows/`):**
+  - `ci.yml`, adapted from Factory: Gitleaks, Semgrep **blocking**, Trivy fs **blocking**, lint, typecheck, build, Vitest, ruff, mypy, pytest, pip-audit.
+  - A `compose-smoke` job that boots profile `core` and hits `/readyz`.
+  - Snyk, kept non-blocking until a token is set.
+  - `codex-review.yml` copied from Factory. `renovate.json`.
+  - Image signing (syft and cosign) waits until we publish images (phase 7).
+- **Docs:**
+  - `docs/adr/0001` to `0005`: single-tenant portable Compose, Keycloak, OwnTracks HTTP plus encryption, PostGIS, Python workers on a Valkey bus.
+  - `docs/threat-model.md` (STRIDE), `docs/install-local.md` (Windows + WSL2 notes), and a copy of this plan as `docs/plan.md`.
+  - `TODO.md`.
+
+**Factory side (on `rdm/serene-heisenberg-mxywvw`):** add a `hermes` entry to `config/repos.yaml` (local_path `hermes`, role `app`, stack `[node, typescript, pnpm, nextjs, fastify, python, postgis, keycloak, ntfy, docker]`), and log the out-of-scope Trivy lockfile CVEs in `TODO.md`.
+
+**Not in phase 0:** OwnTracks ingest, maps and UI (that's phase 1). No secrets get created or rotated. Dev passwords are generated into a git-ignored `.env` by `scripts/dev-env.mjs`.
+
+**Phase 0 verification:**
+1. `pnpm install && pnpm lint typecheck test build` passes.
+2. `uv run ruff check && uv run mypy && uv run pytest` passes.
+3. `docker compose --profile core up -d` gets every service healthy in this container, if Docker is available here. If it isn't, CI's `compose-smoke` job proves it instead.
+4. `curl localhost/readyz` returns 200, the Keycloak realm loads with all 4 roles, and an anonymous ntfy publish gets a 403.
+5. Gitleaks, Semgrep and Trivy are clean on the new repo, and the PR's CI is green.
+
 ## Notes / open items
-- Run phase 0 scaffolding from a local session (this cloud container can't reach `D:/REPO`, and GitHub/Linear MCPs failed to connect here).
+- Phase 0 ran from a cloud session; the repo is cloned to `D:/REPO/hermes` afterwards.
 - The 1660S has no headroom for 13B+ models. Keep local models at 7-8B, quantized.
 - Docker Desktop on Windows: keep Postgres volumes on the WSL2 ext4 filesystem, not NTFS bind mounts. Put PMTiles and archives on the 8TB drive.
 - Telegram connector needs a free API ID tied to a phone number. Use a dedicated research number.
