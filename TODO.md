@@ -30,6 +30,11 @@
   - Risk: No deployment status/log visibility from the factory; bootstrap `--check` reports it "ok" because it only tests presence, not validity
   - Suggested fix: Mint a new token in the Railway dashboard, update `.devcontainer/.env`, re-sync to HKCU; consider adding a lightweight validity probe (`railway whoami`) to `bootstrap.sh --check`
 
+- [ ] Unpinned `actions/checkout@v4` remains in `changelog.yml`, `metrics.yml`, `linear-sync.yml` (Semgrep `github-actions-mutable-action-tag`); `ci.yml` and `codex-review.yml` were pinned on branch `security/semgrep-workflow-pinning`
+  - Location: `.github/workflows/{changelog,metrics,linear-sync}.yml`
+  - Risk: Tag can be force-moved upstream (supply-chain); workflow change requires human approval
+  - Suggested fix: Pin to `11d5960a326750d5838078e36cf38b85af677262 # v4`; also file a Linear issue for the pinning PR (Linear MCP was unreachable when it was opened, so it has no issue id)
+
 #### Technical Debt
 - [x] `npx serve` EMFILE leak — fixed 2026-07-18: the Observation Deck is now served by `tools/factory-hub/server.mjs` (zero-dep node:http); `serve-dashboard.sh` is a deprecated exec wrapper
 - [x] `.mcp.json` tracked as of 2026-07-18 and now GENERATED from `mcp/registry.json` via `scripts/gen-mcp-config.mjs` (CI gate 10 checks drift) — do not edit by hand
