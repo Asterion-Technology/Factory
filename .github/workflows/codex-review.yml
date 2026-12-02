@@ -15,14 +15,16 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Get PR diff (truncate to 3000 lines)
         id: diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+          git diff "origin/${BASE_REF}...HEAD" > /tmp/pr.diff
           DIFF_LINES=$(wc -l < /tmp/pr.diff)
           echo "diff_lines=${DIFF_LINES}" >> $GITHUB_OUTPUT
 
@@ -108,7 +110,7 @@ jobs:
           echo "review_generated=true" >> $GITHUB_OUTPUT
 
       - name: Post review as PR comment
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
